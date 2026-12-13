@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.cache/
+.DS_Store
+Thumbs.db
+
+# Local evidence is intentionally excluded from the public repository.
+EVIDENCE.md
+
+# Generated release artifacts stay local; publish them through GitHub Releases.
+release/
