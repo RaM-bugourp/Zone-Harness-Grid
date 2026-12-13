@@ -120,6 +120,8 @@ def main() -> int:
             continue
         relative = path.relative_to(ROOT).as_posix()
         parts = path.relative_to(ROOT).parts
+        if ".git" in parts:
+            continue
         if "cache" in parts or ".cache" in parts or "__pycache__" in parts:
             errors.append(f"forbidden cache file: {relative}")
         elif relative not in manifest and not allowed_local_file(relative):
