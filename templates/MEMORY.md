@@ -4,6 +4,10 @@
 
 ## `<YYYY-MM-DD>` · `<主题>`
 - 决定/事实：
-- 证据：
+- promoted_from: `<TASK/HANDOFF/LOG REFERENCE>`
+- promoted_on: `<YYYY-MM-DD>`
+- last_verified: `<YYYY-MM-DD>`
+- 证据 / 事实源：
+- 失效条件：
 - 完整性边界：
 - 下一步：

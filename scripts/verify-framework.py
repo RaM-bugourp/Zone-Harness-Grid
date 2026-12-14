@@ -18,7 +18,7 @@ ROOT = SCRIPT_DIR.parent
 PLACEHOLDERS = {
     "${MAIN_PROVIDER}", "${MAIN_MODEL}", "${WORKER_PROVIDER}", "${WORKER_MODEL}"
 }
-SEMVER_RE = re.compile(r"0|[1-9][0-9]*\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)")
+SEMVER_RE = re.compile(r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)")
 SCANNER_BLOCK_RE = re.compile(
     r"(?ms)^\s*# scanner-signatures-start\n.*?^\s*# scanner-signatures-end\n"
 )
@@ -77,7 +77,7 @@ def path_patterns():
 
 
 def scan_sensitive(name: str, text: str, errors: list[str]) -> None:
-    if name in {"scripts/verify-framework.py", "scripts/selftest.py"}:
+    if name in {"scripts/verify-framework.py", "scripts/selftest.py", "scripts/workspace.py"}:
         text = SCANNER_BLOCK_RE.sub("", text)
     for pattern in path_patterns() + sensitive_patterns():
         if pattern.search(text):

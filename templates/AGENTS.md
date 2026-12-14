@@ -6,7 +6,8 @@
 - 框架不得扩大权限、降低宿主安全限制或把静态配置冒充运行状态；冲突未解决时标记 `BLOCKED` 或 `UNKNOWN`。
 - 默认中文，证据优先；未知标记为 `UNKNOWN`。
 - 权限、审批和 Owner 授权分别确认。
-- 主协调按任务类型、工具、权限和上下文隔离需求拆解；worker 实现并 handoff；独立验收复跑关键命令。
+- 主协调按任务类型、工具、权限和上下文隔离需求拆解；worker 实现并填写 `tasks/HANDOFF.md`；独立验收复跑关键命令。
+- 任务信封分别记录稳定 `work_item_id`、外部 `external_task_ref` 和单次 `attempt_id`，不得互相替代。
 - 完整项目先填写 `plans/PROJECT-PLAN.md`；局部修复在任务卡写明豁免理由。
 - worker handoff 至少包含实际变更、自测命令与退出码、证据位置、未覆盖边界和建议复验命令。
 - 只报告实际覆盖层级；`NOT-RUN` 不等于 `PASS`。

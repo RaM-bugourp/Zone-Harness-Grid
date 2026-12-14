@@ -1,11 +1,13 @@
 # 工作空间布局
 
-推荐结构：
+推荐结构（具体文件由 [Native / Adapter / Minimal 模式](WORKSPACE-MODES.md) 决定）：
 
 ```text
 project/
 ├── .workbench/             # 可移植规范层
 │   ├── START-HERE.md
+│   ├── MANIFEST.json        # 初始化版本、模式与模板摘要
+│   ├── WORKSPACE-MODE.md
 │   ├── AGENTS.md
 │   ├── plans/
 │   ├── tasks/

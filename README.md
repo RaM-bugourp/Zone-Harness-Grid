@@ -73,6 +73,14 @@ project/
 - 热/冷记忆和 append-only 日志；
 - 实际模型、工具和权限的运行时取证。
 
+### 三种接入模式
+
+- **Native**：完整使用 `.workbench` 计划、任务、handoff、验收和记忆结构；适合新项目。
+- **Adapter**：保留项目既有 issue / ADR / 计划作为事实源，`.workbench` 只保存 ID、摘要和引用。
+- **Minimal**：仅安装局部任务所需的任务信封、handoff、验收、运行时与安全入口；范围扩大时必须升级模式。
+
+详见 [工作区模式](WORKSPACE-MODES.md)。
+
 ### Ram-AdminX 实际试用
 
 我们已将 Zone-Harness-Grid `1.0.2` 接入一个已有独立治理体系的 Django + Vue 项目 Ram-AdminX，并用它承载了一次真实的账户安全修复。
@@ -87,7 +95,7 @@ project/
 
 实际修复统一了管理员创建用户、重置密码和 AI 创建审批的 Django 密码验证策略。隔离内存数据库下，32 个邻接测试和 66 个完整 RBAC 测试通过，独立只读代码复核通过；HTTP、浏览器、人工签署和生产仍明确为 `NOT-RUN`。
 
-试用同时暴露出当前稳定版仍需改进的方向：目标项目预检、安装 manifest、落地工作区验证、旧工作区安全 adoption、attempt 级 handoff、范围化验收及只读升级预览。这些属于后续候选能力，**尚不是当前 `1.0.2` 稳定版接口**。
+试用同时暴露出当前稳定版需要通过目标预检、安装 manifest、落地工作区验证、旧工作区安全 adoption、attempt 级 handoff、范围化验收和只读升级预览来改善。这些能力已在 1.1.0 候选中实现并经过本地循环验证，但本次提交仍不等于生产部署或项目验收。
 
 ### 五分钟开始
 
@@ -98,7 +106,7 @@ project/
 Windows PowerShell：
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\zone-harness-grid-1.0.2.zip
+Get-FileHash -Algorithm SHA256 .\zone-harness-grid-1.1.0.zip
 ```
 
 Linux / macOS：
@@ -126,21 +134,47 @@ python -I scripts/verify-framework.py
 
 #### 3. 初始化项目规范层
 
-Windows PowerShell：
+先确认目标目录已存在，再只读检查：
 
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts/init-workspace.ps1 -Target <目标项目目录>
+```console
+python -I scripts/workspace.py inspect <目标项目目录>
 ```
 
-Linux / macOS：
+新工作区：
 
-```sh
-sh scripts/init-workspace.sh <目标项目目录>
+```console
+python -I scripts/workspace.py init <目标项目目录> --mode adapter
+python -I scripts/workspace.py verify <目标项目目录>
 ```
 
-初始化默认拒绝覆盖已有受管文件。只有审阅差异并明确决定替换时，才使用 `-Force` 或 `--force`。
+无 manifest 的 1.0.x 旧工作区：
 
-初始化脚本不会替你判断 Git dirty、项目 Owner 或动作授权。
+```console
+python -I scripts/workspace.py adopt <目标项目目录> --mode adapter
+python -I scripts/workspace.py verify <目标项目目录>
+```
+
+升级预览：
+
+```console
+python -I scripts/workspace.py upgrade-plan <目标项目目录> --mode native
+```
+
+只有计划所有条目均为 `keep` 或 `add` 时，才可显式应用纯增量模式扩展：
+
+```console
+python -I scripts/workspace.py mode-apply <目标项目目录> --mode native --confirm-apply
+```
+
+替换受管定制属于破坏性重置，不是升级：
+
+```console
+python -I scripts/workspace.py reset <目标项目目录> --mode native --confirm-reset
+```
+
+`reset` 会替换受管文件但保留 unmanaged 文件；执行前必须审阅 inspect 和 upgrade plan。初始化默认拒绝覆盖；失败时会尝试回滚，若回滚本身失败会保留诊断工件，不能视作绝对事务保证。`inspect` 与 `upgrade-plan` 只读，PowerShell 和 shell 包装脚本只调用 `init`。
+
+各 workspace CLI 命令支持 `--json`：成功为 `0`、验证失败为 `1`、参数错误为 `2`、并发/覆盖/降级冲突为 `3`、无效目标或 I/O/manifest 错误为 `4`。JSON 模式在 stdout 输出一个文档，非 JSON 错误写 stderr。
 
 #### 4. 填写运行时事实和计划
 
@@ -185,6 +219,7 @@ Zone-Harness-Grid 不会：
 - [快速入口](START-HERE.md)
 - [工作政策](POLICY.md)
 - [工作空间布局](WORKSPACE-LAYOUT.md)
+- [Native / Adapter / Minimal 模式](WORKSPACE-MODES.md)
 - [模型与执行路由](MODEL-ROUTING.md)
 - [记忆协议](MEMORY-PROTOCOL.md)
 - [安全边界](SECURITY.md)
@@ -281,9 +316,17 @@ The included templates cover:
 - Hot and cold memory plus an append-only work log;
 - Runtime evidence for the actual models, tools, and permissions in use.
 
+### Three Adoption Modes
+
+- **Native** uses the complete `.workbench` planning, task, handoff, acceptance, and memory structure.
+- **Adapter** keeps existing issues, ADRs, and plans as sources of truth while `.workbench` stores IDs, summaries, and references only.
+- **Minimal** installs only the task envelope, handoff, acceptance, runtime, and security entry points for local low-risk work; expand the mode before expanding scope.
+
+See [workspace modes](WORKSPACE-MODES.md).
+
 ### Ram-AdminX Field Trial
 
-Zone-Harness-Grid `1.0.2` has been applied to Ram-AdminX, an existing Django + Vue project with its own mature governance system, and used to carry a real account-security fix.
+Zone-Harness-Grid `1.0.2` was applied to Ram-AdminX, an existing Django + Vue project with its own mature governance system, and used to carry a real account-security fix.
 
 The trial confirmed that:
 
@@ -295,7 +338,7 @@ The trial confirmed that:
 
 The real fix aligned Django password validation across administrator user creation, password reset, and AI-assisted user-creation approval. Using an isolated in-memory database, 32 adjacent tests and 66 complete RBAC tests passed, followed by an independent read-only code review. HTTP, browser, human sign-off, and production validation remain explicitly `NOT-RUN`.
 
-The trial also identified improvements needed beyond the current stable release: target inspection, installation manifests, deployed-workspace verification, safe legacy adoption, attempt-level handoffs, scoped acceptance, and read-only upgrade planning. These are candidate capabilities and **are not part of the current `1.0.2` stable interface**.
+The trial identified target inspection, installation manifests, deployed-workspace verification, safe legacy adoption, attempt-level handoffs, scoped acceptance, and read-only upgrade planning as necessary improvements. These capabilities are implemented and locally validated in this `1.1.0` candidate; this repository push still does not constitute production deployment or project acceptance.
 
 ### Start in Five Minutes
 
@@ -306,7 +349,7 @@ Download the current ZIP from Releases and obtain the publisher-provided `SHA256
 Windows PowerShell:
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\zone-harness-grid-1.0.2.zip
+Get-FileHash -Algorithm SHA256 .\zone-harness-grid-1.1.0.zip
 ```
 
 Linux or macOS:
@@ -334,21 +377,47 @@ The expected exit code is `0`. The verifier checks:
 
 #### 3. Initialize the Workspace Layer
 
-Windows PowerShell:
+First confirm that the target directory already exists, then inspect it without writing:
 
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts/init-workspace.ps1 -Target <TARGET_PROJECT_DIRECTORY>
+```console
+python -I scripts/workspace.py inspect <TARGET_PROJECT_DIRECTORY>
 ```
 
-Linux or macOS:
+For a new workspace:
 
-```sh
-sh scripts/init-workspace.sh <TARGET_PROJECT_DIRECTORY>
+```console
+python -I scripts/workspace.py init <TARGET_PROJECT_DIRECTORY> --mode adapter
+python -I scripts/workspace.py verify <TARGET_PROJECT_DIRECTORY>
 ```
 
-Initialization refuses to overwrite existing managed files by default. Use `-Force` or `--force` only after reviewing the differences and explicitly deciding to replace the managed files.
+For a manifest-less 1.0.x legacy workspace:
 
-The initializer does not determine Git dirty state, project ownership, or action authorization for you.
+```console
+python -I scripts/workspace.py adopt <TARGET_PROJECT_DIRECTORY> --mode adapter
+python -I scripts/workspace.py verify <TARGET_PROJECT_DIRECTORY>
+```
+
+Preview an upgrade:
+
+```console
+python -I scripts/workspace.py upgrade-plan <TARGET_PROJECT_DIRECTORY> --mode native
+```
+
+Apply a mode expansion only when every plan entry is `keep` or `add`:
+
+```console
+python -I scripts/workspace.py mode-apply <TARGET_PROJECT_DIRECTORY> --mode native --confirm-apply
+```
+
+Replacing managed customizations is a destructive reset, not an upgrade:
+
+```console
+python -I scripts/workspace.py reset <TARGET_PROJECT_DIRECTORY> --mode native --confirm-reset
+```
+
+Reset replaces managed files but preserves unmanaged files; review inspect and upgrade-plan output first. Initialization refuses overwrite by default. It uses same-directory staging, atomic replacement, and a short-lived lock; rollback is attempted on failure, but an incomplete rollback retains diagnostic artifacts for manual recovery and is not an absolute transaction guarantee. `inspect` and `upgrade-plan` are read-only, and the PowerShell/shell wrappers call `init` only.
+
+All workspace CLI commands support `--json`: exit codes are `0` for success, `1` for verification failure, `2` for CLI usage, `3` for conflict/lock/downgrade, and `4` for invalid target, manifest, or I/O. JSON mode emits one document on stdout; non-JSON errors use stderr.
 
 #### 4. Record Runtime Truth and Plan the Work
 
@@ -395,6 +464,7 @@ The detailed governance documents currently use Simplified Chinese:
 - [Quick start and recovery entry](START-HERE.md)
 - [Work policy](POLICY.md)
 - [Workspace layout](WORKSPACE-LAYOUT.md)
+- [Native / Adapter / Minimal modes](WORKSPACE-MODES.md)
 - [Model and execution routing](MODEL-ROUTING.md)
 - [Memory protocol](MEMORY-PROTOCOL.md)
 - [Security boundaries](SECURITY.md)

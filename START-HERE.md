@@ -1,4 +1,4 @@
-# Zone-Harness-Grid 1.0.2
+# Zone-Harness-Grid 1.1.0
 
 这是一个不绑定特定代理、编辑器或平台的工作空间规范层。它把政策、规划、验收、记忆与运行时事实放进项目的 `.workbench/`，但不接管项目源码。
 
@@ -6,11 +6,11 @@
 
 ## 5 分钟恢复规范层
 
-1. 解压本包，并在包根运行 `python scripts/verify-framework.py`。
-2. 选定一个已有或全新的项目目录。
-3. Windows PowerShell：`powershell -ExecutionPolicy Bypass -File scripts/init-workspace.ps1 -Target <目标目录>`。
-4. Linux/macOS：`sh scripts/init-workspace.sh <目标目录>`。
-5. 打开目标目录的 `.workbench/START-HERE.md`，填写 `RUNTIME-TRUTH.md`，再建立项目计划或局部任务卡。
+1. 解压本包，并在包根运行 `python -I scripts/verify-framework.py`。
+2. 选定一个**已存在**的项目目录，先运行 `python -I scripts/workspace.py inspect <目标目录>`；审阅 Git top-level、branch/HEAD/remotes、治理入口、碰撞、reparse point 和 legacy 检测。
+3. 新工作区按 [Native / Adapter / Minimal 模式](WORKSPACE-MODES.md) 运行 `init`；无 manifest 的 1.0.x 工作区经检查后显式运行 `python -I scripts/workspace.py adopt <目标目录> --mode <模式>`。
+4. 运行 `python -I scripts/workspace.py verify <目标目录>`。
+5. 打开目标目录的 `.workbench/START-HERE.md`，填写 `RUNTIME-TRUTH.md`，再建立项目计划或局部任务信封。
 
 这 5 分钟只恢复**可编辑的规范层**，不恢复项目源码、运行依赖、秘密、外部服务或生产状态。
 
@@ -19,7 +19,7 @@
 - Windows PowerShell：`Get-FileHash -Algorithm SHA256 <PATH>`，将输出与外部清单逐字比较。
 - Linux/macOS：`sha256sum -c <PATH>`（`<PATH>` 指向外部取得的清单；清单内 ZIP 文件名需与本地一致）。
 
-初始化默认拒绝覆盖。只有在已审阅差异且明确希望替换规范文件时，才使用 `-Force` 或 `--force`。初始化脚本不会替你判断 Git dirty、项目 Owner 或动作授权；这些必须在执行前人工确认。
+`init` 默认拒绝覆盖，并生成 `.workbench/MANIFEST.json`。它使用同目录 staging、原子替换和短期锁；失败时尝试回滚，若回滚不完整会保留诊断工件，需人工恢复。`adopt`（别名 `bootstrap`）只为 inspect 检出的无 manifest 旧工作区新增 manifest，不覆盖现有文件或 `.gitignore`；旧模板基线记为 unknown，因此 `upgrade-plan` 必须归为 `review`，直到人工审阅。`inspect` 与 `upgrade-plan` 均只读。模式扩展通过 `upgrade-plan <目标> --mode <模式>` 预览，仅全为 `keep` / `add` 时可用 `mode-apply <目标> --mode <模式> --confirm-apply` 增量应用；降级不自动删除文件。`reset <目标> --mode <模式> --confirm-reset` 会替换所有受管定制，但保留 unmanaged 文件，因此不是升级命令。PowerShell 和 shell 包装脚本只调用 `init`。工具不会替你判断项目 Owner 或动作授权。
 
 ## Windows / Linux / macOS
 
@@ -43,7 +43,7 @@
 
 ## 方法映射
 
-项目简报与垂直切片写入 `plans/PROJECT-PLAN.md`，任务边界与契约引用写入 `tasks/TASK-CARD.md`，联调、安全和交付收口写入 `acceptance/ACCEPTANCE.md`，实际 Agent 路由写入 `runtime/RUNTIME-TRUTH.md`。这些能力不要求安装或绑定任何 Harness；框架自检通过也不能替代具体项目的构建、集成、安全或生产验收。
+项目简报与垂直切片写入 `plans/PROJECT-PLAN.md`，任务边界写入 `tasks/TASK-CARD.md` 的 task envelope（稳定 `work_item_id`、外部 `external_task_ref`、单次 `attempt_id`），worker 结果写入 `tasks/HANDOFF.md`，联调、安全和交付收口写入 `acceptance/ACCEPTANCE.md`，实际 Agent 路由写入 `runtime/RUNTIME-TRUTH.md`。验收必须区分声明范围、实际验证范围、排除范围和证据 freshness。
 
 真实 OpenAPI、protobuf、GraphQL、数据库 schema 或类型定义仍留在项目原有事实源中，`.workbench` 只保存摘要与引用。
 

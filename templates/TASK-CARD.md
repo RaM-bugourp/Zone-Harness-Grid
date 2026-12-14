@@ -1,8 +1,12 @@
-# 任务卡
+# 任务卡 / Task Envelope
 
-- ID: `<TASK-ID>`
+- work_item_id: `<STABLE-WORK-ITEM-ID>`
+- external_task_ref: `<EXTERNAL-REFERENCE-OR-N/A>`
+- attempt_id: `<ATTEMPT-ID>`
 - Owner: `<OWNER>`
 - 状态: `HOLD`
+
+> `work_item_id` 在工作项生命周期内稳定；`external_task_ref` 只关联外部 issue / 工单；`attempt_id` 每次执行或重试唯一。三者不得混用。
 - 所属计划 / 切片：
 - 范围：
 - 非目标：
@@ -35,8 +39,5 @@
 - 契约验证命令：`NOT-RUN`
 
 ## Worker handoff
-- 实际变更：
-- 自测命令与退出码：`NOT-RUN`
-- 证据位置：
-- 未覆盖边界：
-- 建议复验命令：
+- 使用 `HANDOFF.md`，并逐字复用本卡的 `work_item_id`、`external_task_ref` 和 `attempt_id`。
+- 实际变更、自测命令与退出码、证据位置及产生时间、未覆盖边界和建议复验命令不得省略。
