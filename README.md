@@ -73,6 +73,22 @@ project/
 - 热/冷记忆和 append-only 日志；
 - 实际模型、工具和权限的运行时取证。
 
+### Ram-AdminX 实际试用
+
+我们已将 Zone-Harness-Grid `1.0.2` 接入一个已有独立治理体系的 Django + Vue 项目 Ram-AdminX，并用它承载了一次真实的账户安全修复。
+
+这次试用验证了：
+
+- `.workbench` 可以在不替换根级 `AGENTS.md` 或既有 Harness 的前提下作为便携索引层；
+- 任务需要区分内部 `work_item_id`、外部任务引用和具体 attempt；
+- 实现者测试、独立代码复核、独立测试复跑、人工签署和生产就绪必须分别记录；
+- 历史证据存在不代表当前 attempt 已 fresh 验证；
+- 已有治理体系的项目更适合 Adapter 思路，而不是复制第二份完整计划和契约。
+
+实际修复统一了管理员创建用户、重置密码和 AI 创建审批的 Django 密码验证策略。隔离内存数据库下，32 个邻接测试和 66 个完整 RBAC 测试通过，独立只读代码复核通过；HTTP、浏览器、人工签署和生产仍明确为 `NOT-RUN`。
+
+试用同时暴露出当前稳定版仍需改进的方向：目标项目预检、安装 manifest、落地工作区验证、旧工作区安全 adoption、attempt 级 handoff、范围化验收及只读升级预览。这些属于后续候选能力，**尚不是当前 `1.0.2` 稳定版接口**。
+
 ### 五分钟开始
 
 #### 1. 获取并校验发布包
@@ -264,6 +280,22 @@ The included templates cover:
 - Delivery closure and rollback information;
 - Hot and cold memory plus an append-only work log;
 - Runtime evidence for the actual models, tools, and permissions in use.
+
+### Ram-AdminX Field Trial
+
+Zone-Harness-Grid `1.0.2` has been applied to Ram-AdminX, an existing Django + Vue project with its own mature governance system, and used to carry a real account-security fix.
+
+The trial confirmed that:
+
+- `.workbench` can act as a portable index layer without replacing the root `AGENTS.md` or the project's existing Harness;
+- Workflows need separate internal work-item IDs, external task references, and concrete attempts;
+- Implementer-run tests, independent code review, independent test reruns, human sign-off, and production readiness must remain distinct states;
+- Historical evidence may exist without being fresh evidence for the current attempt;
+- Projects with existing governance need an Adapter approach rather than a duplicated plan and contract system.
+
+The real fix aligned Django password validation across administrator user creation, password reset, and AI-assisted user-creation approval. Using an isolated in-memory database, 32 adjacent tests and 66 complete RBAC tests passed, followed by an independent read-only code review. HTTP, browser, human sign-off, and production validation remain explicitly `NOT-RUN`.
+
+The trial also identified improvements needed beyond the current stable release: target inspection, installation manifests, deployed-workspace verification, safe legacy adoption, attempt-level handoffs, scoped acceptance, and read-only upgrade planning. These are candidate capabilities and **are not part of the current `1.0.2` stable interface**.
 
 ### Start in Five Minutes
 
